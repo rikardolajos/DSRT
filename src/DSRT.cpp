@@ -132,11 +132,13 @@ public:
 
 		mTime += delta;
 
-		mLightPosition = glm::vec3(
-			7.0f * sinf(mTime / 3.0f),
-			2.5f * sinf(mTime / 5.0f) + 2.5f,
-			0.0f
-		);
+		if (mAnimateLight) {
+			mLightPosition = glm::vec3(
+				7.0f * sinf(mTime / 3.0f),
+				2.5f * sinf(mTime / 5.0f) + 2.5f,
+				0.0f
+			);
+		}
 	}
 
 	void render() override
@@ -184,6 +186,10 @@ public:
 			ImGui::Combo("Render mode", &mRenderMode, renderModes, IM_ARRAYSIZE(renderModes));
 			ImGui::SliderFloat("AO Distance", &mAoDistance, 0.1f, 20.0f);
 			ImGui::Checkbox("AO Blur", &mBlur);
+			ImGui::Checkbox("Animate light", &mAnimateLight);
+			if (!mAnimateLight) {
+				ImGui::SliderFloat3("Light pos", &mLightPosition.x, -10.0, 10.0);
+			}
 		}
 
 		ImGui::End();
@@ -346,6 +352,7 @@ private:
 	ptr<Camera> mpCamera;
 
 	float mTime = 0.0f;
+	bool mAnimateLight = false;
 	glm::vec3 mLightPosition = glm::vec3(0.0f, 0.0f, 0.0f);
 	float mAoDistance = 5.0f;
 	bool mBlur = false;
