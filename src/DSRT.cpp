@@ -248,7 +248,7 @@ private:
 		const VkImageUsageFlags attachmentAndStorage =
 			VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_STORAGE_BIT;
 
-		mpGraph->addResource("position", VK_FORMAT_R16G16B16A16_SFLOAT, extent, attachmentAndStorage);
+		mpGraph->addResource("position", VK_FORMAT_R32G32B32A32_SFLOAT, extent, attachmentAndStorage);
 		mpGraph->addResource("normal", VK_FORMAT_R16G16B16A16_SFLOAT, extent, attachmentAndStorage);
 		mpGraph->addResource("albedo", VK_FORMAT_R8G8B8A8_UNORM, extent, attachmentAndStorage);
 		mpGraph->addResource("depth", Helpers::findDepthFormat(mpDevice), extent,

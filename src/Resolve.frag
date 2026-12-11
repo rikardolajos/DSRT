@@ -4,7 +4,7 @@ layout(location = 0) in vec2 inUV;
 
 layout(location = 0) out vec4 fragColor;
 
-layout(set = 0, binding = 0, rgba16f) uniform image2D inPosition;
+layout(set = 0, binding = 0, rgba32f) uniform image2D inPosition;
 layout(set = 0, binding = 1, rgba16f) uniform image2D inNormal;
 layout(set = 0, binding = 2, rgba8) uniform image2D inAlbedo;
 layout(set = 0, binding = 3, rgba8) uniform image2D inShadowDirectAndAO;

@@ -5,6 +5,9 @@
 
 #define M_PI 3.14159265358979323846
 
+const float RAY_OFFSET = 0.001;
+const float RAY_T_MIN = 0.0001;
+
 layout(set = 0, binding = 0) uniform CameraUniformDynamic {
     mat4 view;
     mat4 view_inv;
@@ -14,7 +17,7 @@ layout(set = 0, binding = 0) uniform CameraUniformDynamic {
 
 layout(set = 1, binding = 0) uniform accelerationStructureEXT scene;
 
-layout(set = 2, binding = 0, rgba16f) uniform image2D inPosition;
+layout(set = 2, binding = 0, rgba32f) uniform image2D inPosition;
 layout(set = 2, binding = 1, rgba16f) uniform image2D inNormal;
 layout(set = 2, binding = 2, rgba8) uniform image2D outShadowDirectAndAO;
 
@@ -82,7 +85,7 @@ vec3 cosineSampleHemisphere(vec3 N, inout vec4 seed) {
 }
 
 float calculateShadow(vec3 origin, vec3 lightDirection) {
-	float tMin = 0.1;
+	float tMin = RAY_T_MIN;
 	float tMax = 1.1 * distance(origin, pushConstant.lightPosition);
 
 	float sceneDist = traceDistance(origin, lightDirection, tMin, tMax);
@@ -91,7 +94,7 @@ float calculateShadow(vec3 origin, vec3 lightDirection) {
 }
 
 float calculateAO(vec3 origin, vec3 normalDirection) {
-	float tMin = 0.1;
+	float tMin = RAY_T_MIN;
 	float tMax = pushConstant.aoDistance;
 
 	vec4 seed = vec4(origin, pushConstant.frame);
@@ -119,9 +122,9 @@ void main()
 		return;
 	}
 
-	vec3 origin = position.xyz;
-	vec3 lightDirection = normalize(pushConstant.lightPosition - origin);
 	vec3 normalDirection = normalize(imageLoad(inNormal, ivec2(gl_LaunchIDEXT.xy)).rgb);
+	vec3 origin = position.xyz + RAY_OFFSET * normalDirection;
+	vec3 lightDirection = normalize(pushConstant.lightPosition - origin);
 
 	float shadow = calculateShadow(origin, lightDirection);
 	float ao = calculateAO(origin, normalDirection);
