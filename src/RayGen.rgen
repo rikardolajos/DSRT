@@ -8,18 +8,11 @@
 const float RAY_OFFSET = 0.001;
 const float RAY_T_MIN = 0.0001;
 
-layout(set = 0, binding = 0) uniform CameraUniformDynamic {
-    mat4 view;
-    mat4 view_inv;
-    mat4 proj;
-    mat4 proj_inv;
-} camera;
+layout(set = 0, binding = 0) uniform accelerationStructureEXT scene;
 
-layout(set = 1, binding = 0) uniform accelerationStructureEXT scene;
-
-layout(set = 2, binding = 0, rgba32f) uniform image2D inPosition;
-layout(set = 2, binding = 1, rgba16f) uniform image2D inNormal;
-layout(set = 2, binding = 2, rgba8) uniform image2D outShadowDirectAndAO;
+layout(set = 1, binding = 0, rgba32f) uniform image2D inPosition;
+layout(set = 1, binding = 1, rgba16f) uniform image2D inNormal;
+layout(set = 1, binding = 2, rgba8) uniform image2D outShadowDirectAndAO;
 
 layout(push_constant) uniform PushConstant {
 	vec3 lightPosition;

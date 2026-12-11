@@ -41,25 +41,6 @@ public:
 		// Create the passes that render into the graph's resources
 		createPasses();
 
-		// Setup specialization constants with scene information for ray tracing shaders
-		mSpecializationConstants.resize(5, 1);
-
-		for (uint32_t i = 0; i < mSpecializationConstants.size(); i++) {
-			VkSpecializationMapEntry entry = {
-				.constantID = i,
-				.offset = i * static_cast<uint32_t>(sizeof(uint32_t)),
-				.size = static_cast<uint32_t>(sizeof(uint32_t)),
-			};
-			mSpecializationMapEntries.push_back(entry);
-		}
-
-		mSpecializationInfo = {
-			.mapEntryCount = count(mSpecializationMapEntries),
-			.pMapEntries = mSpecializationMapEntries.data(),
-			.dataSize = mSpecializationConstants.size() * sizeof(uint32_t),
-			.pData = mSpecializationConstants.data(),
-		};
-
 		// Create three shaders (and pipelines) for G-buffer, ray tracing, and resolve pass respectively
 		std::vector<ShaderDesc> shaderDesc;
 		shaderDesc.emplace_back("DSRT/GBuffer.vert", "main", VK_SHADER_STAGE_VERTEX_BIT);
@@ -69,8 +50,7 @@ public:
 		shaderDesc.clear();
 		shaderDesc.emplace_back("DSRT/RayGen.rgen", "main", VK_SHADER_STAGE_RAYGEN_BIT_KHR);
 		shaderDesc.emplace_back("DSRT/RayMiss.rmiss", "main", VK_SHADER_STAGE_MISS_BIT_KHR);
-		shaderDesc.emplace_back("DSRT/RayClosestHit.rchit", "main", VK_SHADER_STAGE_CLOSEST_HIT_BIT_KHR,
-			&mSpecializationInfo);
+		shaderDesc.emplace_back("DSRT/RayClosestHit.rchit", "main", VK_SHADER_STAGE_CLOSEST_HIT_BIT_KHR);
 		auto pRayTracingShader = mpDevice->createShader(shaderDesc);
 
 		shaderDesc.clear();
@@ -123,20 +103,12 @@ public:
 		mpScene->createDescriptors(mpCamera);
 		mpScene->syncToDevice();
 
-		// Set specialization constants now that the scene parameters are calculated
-		mSpecializationConstants[0] = mpScene->getVertexCount();   // VERTEX_COUNT
-		mSpecializationConstants[1] = mpScene->getIndexCount();    // INDEX_COUNT
-		mSpecializationConstants[2] = mpScene->getMaterialCount(); // MATERIAL_COUNT
-		mSpecializationConstants[3] = mpScene->getTextureCount();  // TEXTURE_COUNT
-		mSpecializationConstants[4] = mpScene->getMeshCount();     // MESH_COUNT
-		mpRayTracingPipeline->recreate();                          // Rebuild layouts
-
 		// Create acceleration structure
 		mpAccelerationStructure =
 			mpDevice->createAccelerationStructure(mpScene, VK_BUILD_ACCELERATION_STRUCTURE_PREFER_FAST_TRACE_BIT_KHR);
 
-		// Attach the scene's resources now that the acceleration structure is built
-		mpScene->createRayTracingDescriptors(pRayTracingShader, mpCamera, mpAccelerationStructure);
+		// The rays only need the acceleration structure
+		pRayTracingShader->setResource("scene", mpAccelerationStructure);
 
 		// Hand the graph's images to the shaders that read and write them
 		setShaderResources();
@@ -372,10 +344,6 @@ private:
 	ptr<AccelerationStructure> mpAccelerationStructure;
 	ptr<Scene> mpScene;
 	ptr<Camera> mpCamera;
-
-	std::vector<uint32_t> mSpecializationConstants;
-	std::vector<VkSpecializationMapEntry> mSpecializationMapEntries;
-	VkSpecializationInfo mSpecializationInfo;
 
 	float mTime = 0.0f;
 	glm::vec3 mLightPosition = glm::vec3(0.0f, 0.0f, 0.0f);
