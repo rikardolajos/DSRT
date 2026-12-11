@@ -16,14 +16,14 @@ layout(set = 1, binding = 0) uniform accelerationStructureEXT scene;
 
 layout(set = 2, binding = 0, rgba16f) uniform image2D inPosition;
 layout(set = 2, binding = 1, rgba16f) uniform image2D inNormal;
-layout(set = 2, binding = 2, rgba8) uniform image2D inAlbedo;
-layout(set = 2, binding = 3, rgba8) uniform image2D inShadowDirectAndAO;
+layout(set = 2, binding = 2, rgba8) uniform image2D outShadowDirectAndAO;
 
 layout(push_constant) uniform PushConstant {
 	vec3 lightPosition;
 	float aoDistance;
     uint renderMode;
 	uint frame;
+	uint blur;
 } pushConstant;
 
 layout(location = 0) rayPayloadEXT RayPayload rayPayload;
@@ -119,5 +119,5 @@ void main()
 	float shadow = calculateShadow(origin, lightDirection);
 	float ao = calculateAO(origin, normalDirection);
 
-	imageStore(inShadowDirectAndAO, ivec2(gl_LaunchIDEXT.xy), vec4(shadow, ao, 0.0, 0.0));
+	imageStore(outShadowDirectAndAO, ivec2(gl_LaunchIDEXT.xy), vec4(shadow, ao, 0.0, 0.0));
 }
