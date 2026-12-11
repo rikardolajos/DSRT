@@ -19,7 +19,8 @@ layout(push_constant) uniform PushConstant {
 
 void main() {
     ivec2 coord = ivec2(gl_FragCoord.xy);
-    vec3 fragPos = imageLoad(inPosition, coord).rgb;
+    vec4 position = imageLoad(inPosition, coord);
+    vec3 fragPos = position.xyz;
     vec3 normal = imageLoad(inNormal, coord).rgb;
     vec3 albedo = imageLoad(inAlbedo, coord).rgb;
     float shadow = imageLoad(inShadowDirectAndAO, coord).r;
@@ -43,7 +44,10 @@ void main() {
 
 
     fragColor.a = 1.0;
-    if (pushConstant.renderMode == 1) {
+    if (position.w == 0.0) {
+        // Background, the G-buffer pass cleared albedo to the sky colour
+        fragColor.rgb = albedo;
+    } else if (pushConstant.renderMode == 1) {
         fragColor.rgb = fragPos;
     } else if (pushConstant.renderMode == 2) {
         fragColor.rgb = N * 0.5 + 0.5;

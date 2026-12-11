@@ -309,7 +309,12 @@ private:
 
 	void gBufferPass(VkCommandBuffer cmd)
 	{
-		mpGBufferPass->begin(cmd, glm::vec4(0.2f, 0.6f, 1.0f, 1.0f));
+		const std::vector<glm::vec4> clearColors = {
+			glm::vec4(0.0f, 0.0f, 0.0f, 0.0f), // position
+			glm::vec4(0.0f, 0.0f, 0.0f, 0.0f), // normal
+			glm::vec4(0.2f, 0.6f, 1.0f, 1.0f), // albedo
+		};
+		mpGBufferPass->begin(cmd, clearColors);
 		mpScene->render(cmd, mpCamera);
 		mpGBufferPass->end(cmd);
 	}

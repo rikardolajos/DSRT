@@ -98,13 +98,13 @@ float calculateAO(vec3 origin, vec3 normalDirection) {
 
 	float accDist = 0.0;
 	for (int i = 0; i < 16; i++) {
-		vec3 direction = uniformSampleHemisphere(normalDirection, seed);
-		accDist += traceDistance(origin, direction, tMin, tMax);
+		vec3 direction = cosineSampleHemisphere(normalDirection, seed);
+		accDist += min(traceDistance(origin, direction, tMin, tMax), tMax);
 	}
 	accDist /= 16.0;
 	accDist /= tMax;
 
-	return pow(accDist, 1.0);
+	return accDist;
 }
 
 void main()
@@ -112,7 +112,14 @@ void main()
 	const vec2 pixelCenter = vec2(gl_LaunchIDEXT.xy) + vec2(0.5);
 	const vec2 inUV = pixelCenter / vec2(gl_LaunchSizeEXT.xy);
 
-	vec3 origin = imageLoad(inPosition, ivec2(gl_LaunchIDEXT.xy)).rgb;
+	vec4 position = imageLoad(inPosition, ivec2(gl_LaunchIDEXT.xy));
+
+	if (position.w == 0.0) {
+		imageStore(outShadowDirectAndAO, ivec2(gl_LaunchIDEXT.xy), vec4(1.0, 1.0, 0.0, 0.0));
+		return;
+	}
+
+	vec3 origin = position.xyz;
 	vec3 lightDirection = normalize(pushConstant.lightPosition - origin);
 	vec3 normalDirection = normalize(imageLoad(inNormal, ivec2(gl_LaunchIDEXT.xy)).rgb);
 
